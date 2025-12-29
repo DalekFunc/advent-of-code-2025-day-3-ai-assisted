@@ -1,39 +1,44 @@
-def biggest_two_digit_integer(digits: str) -> int:
-    # Linear scan for largest non-terminating digit
-    if len(digits) < 2:
-        raise ValueError("Input must contain at least 2 digits")
+from __future__ import annotations
 
-    best_first_digit = None
-    best_first_index = None
+from pathlib import Path
 
-    i = 0
-    while i < len(digits) - 1:
-        d = int(digits[i])
-        if best_first_digit is None or d > best_first_digit:
-            best_first_digit = d
-            best_first_index = i
-        i += 1
 
-    # Linear scan for the largest following digit
-    best_second_digit = None
+def digit_sum_of_two_digit_integer(n: int) -> int:
+    """
+    Return the sum of digits for a two-digit integer in [10, 99].
+    """
+    if n < 10 or n > 99:
+        raise ValueError(f"Expected a two-digit integer in [10, 99], got {n}")
+    return (n // 10) + (n % 10)
 
-    j = best_first_index + 1
-    while j < len(digits):
-        d = int(digits[j])
-        if best_second_digit is None or d > best_second_digit:
-            best_second_digit = d
-        j += 1
 
-    # Create the integer from the result of linear scan
-    return best_first_digit * 10 + best_second_digit
+def max_two_digit_integer_from_lines(lines: list[str]) -> int | None:
+    """
+    Parse unsigned integers from lines and return the maximum two-digit integer (10..99).
+    Returns None if no two-digit integer exists in the input.
+    """
+    best: int | None = None
+    for raw in lines:
+        s = raw.strip()
+        if not s:
+            continue
+        n = int(s)
+        if n < 0:
+            raise ValueError(f"Expected unsigned integer, got {n}")
+        if 10 <= n <= 99 and (best is None or n > best):
+            best = n
+    return best
 
 
 if __name__ == "__main__":
     import sys
 
-    if len(sys.argv) >= 2:
-        s = sys.argv[1].strip()
-    else:
-        s = sys.stdin.readline().strip()
+    if len(sys.argv) < 2:
+        raise SystemExit("Usage: python3 main.py <path-to-input-file>")
 
-    print(biggest_two_digit_integer(s))
+    input_path = Path(sys.argv[1])
+    lines = input_path.read_text(encoding="utf-8").splitlines()
+
+    best = max_two_digit_integer_from_lines(lines)
+    # If there is no two-digit integer in the input, define the digit-sum as 0.
+    print(0 if best is None else digit_sum_of_two_digit_integer(best))

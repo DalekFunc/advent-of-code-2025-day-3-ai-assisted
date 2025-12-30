@@ -31,9 +31,20 @@ def biggest_two_digit_integer(digits: str) -> int:
 if __name__ == "__main__":
     import sys
 
-    if len(sys.argv) >= 2:
-        s = sys.argv[1].strip()
-    else:
-        s = sys.stdin.readline().strip()
+    total = 0
 
-    print(biggest_two_digit_integer(s))
+    if len(sys.argv) >= 2:
+        with open(sys.argv[1], "r", encoding="utf-8") as f:
+            lines = f.readlines()
+    else:
+        lines = sys.stdin.readlines()
+
+    for raw in lines:
+        s = raw.strip()
+        if not s:
+            continue
+        if not s.isdigit():
+            raise ValueError(f"Invalid unsigned integer line: {s!r}")
+        total += biggest_two_digit_integer(s)
+
+    print(total)
